@@ -783,8 +783,8 @@ class UzTransliterator:
         if from_ == "lat":  # latinchadagi o' va g' ni ustilarini bir xilga keltirish
             text = re.sub(r"(?<=[^\W\d_])[`ʻ‘](?=[^\W\d_])", "’", text)  # san`at, sanʻat -> san’at
             if to == "cyr":  # "Siti"da -> «Siti»da, ("Siti") -> («Siti»)
-                # a quote opens after a space or sign (not . , ! ? ; … ) ] ») and before a letter or sign
-                text = re.sub(r'(?<![\w.,!?;…)\]»])"(?=\S)', "«", text).replace('"', "»")
+                # a quote opens at the start, after a space or one of ( [ { « — – : №, and before a non-space
+                text = re.sub(r'(?<![^\s(\[{«—–:№])"(?=\S)', "«", text).replace('"', "»")
             text = text.replace("g'", "g‘")
             text = text.replace("o'", "o‘")
             text = text.replace("g`", "g‘")
