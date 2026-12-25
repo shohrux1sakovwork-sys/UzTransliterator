@@ -1,0 +1,44 @@
+"""Rule checks for transliterate. Run: python3 test/test_rules.py (or pytest)."""
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+from UzTransliterator.UzTransliterator import UzTransliterator  # noqa: E402
+
+CASES = [
+    # one-letter words are kept
+    ("u keldi, a men (u)", "lat", "cyr", "у келди, а мен (у)"),
+    ("у келди, а мен (у)", "cyr", "lat", "u keldi, a men (u)"),
+    ("E, voh", "lat", "cyr", "Э, воҳ"),
+    # glottal stop
+    ("San'at san`at sanʻat san’at", "lat", "cyr", "Санъат санъат санъат санъат"),
+    ("SAN'AT SAN`AT MANBA’", "lat", "cyr", "САНЪАТ САНЪАТ МАНБАЪ"),
+    ("shchng ’", "lat", "cyr", "шчнг ъ"),
+    ("5 ' 30", "lat", "cyr", "5 ’ 30"),
+    ("ЪЬ", "cyr", "lat", "’"),
+    # quotes
+    ('"Siti"da yutdi', "lat", "cyr", "«Сити»да ютди"),
+    ('("Siti") —"Ha"', "lat", "cyr", "(«Сити») —«Ҳа»"),
+    ('"Siti"', "lat", "nlt", '"Siti"'),
+    ("«Сити»да ютди", "cyr", "lat", '"Siti"da yutdi'),
+    # surnames and names keep the y
+    ("Авазяров Муҳаммадёрова Каримовна", "cyr", "lat", "Avazyarov Muhammadyorova Karimovna"),
+    ("АВАЗЯРОВ Авазяровлар Авазяров-Каримов", "cyr", "lat", "AVAZYAROV Avazyarovlar Avazyarov-Karimov"),
+    ("«Дилёра» (Ортиқёр), (самолёт)", "cyr", "lat", '"Dilyora" (Ortiqyor), (samolyot)'),
+    ("сентябр бюджет", "cyr", "lat", "sentabr budjet"),
+    # capitals
+    ("ЯНВАРЬ ШАРТНОМА МЧЖ", "cyr", "lat", "YANVAR SHARTNOMA MCHJ"),
+    ("Ш.А. Каримов Шамол", "cyr", "lat", "Sh.A. Karimov Shamol"),
+]
+
+
+def test_rules():
+    t = UzTransliterator()
+    bad = [(s, a, b, e, t.transliterate(s, from_=a, to=b)) for s, a, b, e in CASES]
+    bad = [x for x in bad if x[3] != x[4]]
+    assert not bad, "\n".join(f"{s!r} {a}->{b}: expected {e!r}, got {g!r}" for s, a, b, e, g in bad)
+
+
+if __name__ == "__main__":
+    test_rules()
+    print(f"{len(CASES)} cases OK")

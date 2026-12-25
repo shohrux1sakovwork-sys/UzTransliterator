@@ -639,7 +639,8 @@ class UzTransliterator:
         word, i = self.__remove_symbols_starting(word, i)
 
         # surnames keep the y: Авазяров -> Avazyarov, Муҳаммадёрова -> Muhammadyorova
-        surname = re.fullmatch(r"[А-ЯЁЎҚҒҲ][а-яёўқғҳ]+[оеё]в(а|на|ич)?(нинг|га|ни|да|дан)?", word)
+        # also АВАЗЯРОВ, Авазяровлар, Авазяров-Каримов
+        surname = word[:1].isupper() and re.search(r"\w[оеё]в(а|на|ич)?(лар)?(нинг|га|ни|да|дан)?(?=-|$)", word.lower())
 
         y_map1 = {
             'е': 'е', 'Е': 'E',
@@ -673,6 +674,8 @@ class UzTransliterator:
         e_map1 = {'e': 'е', 'E': 'Е'}  # latin -> kiril
         e_map2 = {'e': 'э', 'E': 'Э'}  # latin -> kiril
 
+        if i == 0:  # endi -> энди, and the word e alone -> э
+            return e_map2[word[i]]
         if i - 1 >= 0 and i + 1 < len(word):
             if not word[i - 1].isalpha(): # endi-endi, bunda 2-endi dan oldin belgi kelgan, энди-енди xatolikda chiqyapti, shuni yuqotish uchun bu kod line
                 return e_map2[word[i]]
@@ -779,7 +782,8 @@ class UzTransliterator:
 
         if from_ == "lat":  # latinchadagi o' va g' ni ustilarini bir xilga keltirish
             text = re.sub(r"(?<=[^\W\d_])[`ʻ‘](?=[^\W\d_])", "’", text)  # san`at, sanʻat -> san’at
-            text = re.sub(r'(?<!\S)"', "«", text).replace('"', "»")  # "Siti"da -> «Siti»da
+            if to == "cyr":  # "Siti"da -> «Siti»da, ("Siti") -> («Siti»)
+                text = re.sub(r'(?<![^\s(\[{«—–-])"', "«", text).replace('"', "»")
             text = text.replace("g'", "g‘")
             text = text.replace("o'", "o‘")
             text = text.replace("g`", "g‘")
@@ -859,7 +863,7 @@ class UzTransliterator:
                             else:
                                 cnv_word += res
                             found = True
-                            i += j
+                            i = j
                             break
                         # if chunk[0].isalpha() and chunk[-1].isalpha():
                         #     search_ex = False
@@ -899,8 +903,8 @@ class UzTransliterator:
                             cnv_word += word[i]
 
                         i += 1
-            if from_ == "cyr" and word.isupper() and sum(c.isalpha() for c in word) > 1:
-                cnv_word = cnv_word.upper()  # ШАРТНОМА -> SHARTNOMA, not ShARTNOMA
+            if word.isupper() and re.search(r"[^\W\d_]{2}", word):  # not initials like Ш.А.
+                cnv_word = cnv_word.upper()  # ШАРТНОМА -> SHARTNOMA, SAN’AT -> САНЪАТ
             cnv_words.append(cnv_word)
 
         if to in ["cyr"]:
@@ -916,7 +920,7 @@ class UzTransliterator:
             text = text.replace(" \*-", "-")  # date dagi uzgarihslar uchun
 
         if to == "cyr":
-            text = re.sub(r"(?<=[А-ЯЁЎҚҒҲ])ъ(?=[А-ЯЁЎҚҒҲ])", "Ъ", text)  # САНъАТ -> САНЪАТ
-            text = re.sub(r"(?<!\S)['`ʻʼ‘’](?!\S)", "ъ", text)  # a lone apostrophe has no letter to convert it with
+            # a lone apostrophe has no letter to convert it with; next to a number it is a mark: 5 ' 30
+            text = re.sub(r"(?<!\d\s)(?<!\S)['`ʻʼ‘’](?!\S)(?!\s\d)", "ъ", text)
 
         return text
