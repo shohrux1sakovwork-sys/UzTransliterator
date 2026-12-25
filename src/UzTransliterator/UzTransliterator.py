@@ -630,6 +630,8 @@ class UzTransliterator:
 
         s_map1 = {'ц': 'ts', 'Ц': 'TS'}
         s_map2 = {'ц': 's', 'Ц': 'S'}
+        if word[i + 1:i + 3].lower() == "ех":  # цех is tsex anywhere: йиғув-цехи -> yig‘uv-tsexi
+            return s_map1[word[i]]
         if i - 1 >= 0 and i + 1 < len(word):
             if word[i - 1] in self.__cyr_vowel and word[i + 1] in self.__cyr_vowel:
                 return s_map1[word[i]]
@@ -768,7 +770,8 @@ class UzTransliterator:
                 prev = out[-1][-1:]  # '' at the start or right after another quote
                 after_open = len(out) > 1 and out[-2] == "«" and not out[-1] and part[:1].isalnum()  # ""Sharq" nashriyoti" -> «Шарқ» нашриёти»
                 opens = (prev.isspace() or prev in '([{«—–-:№/=…,;\ufeff') and (not depth or (prev.isspace() or prev in "([{") and part[:1].isalnum() or after_open)
-                opens = opens or prev in '([{—–-:№/=' and prev and part[:1].isalnum()  # a sign glued before a letter opens even after a missed closing quote: a/"b"
+                # a sign glued before a letter opens even after a missed closing quote: a/"b", but "-"belgisi closes
+                opens = opens or prev in '([{—–-:№/=' and prev and part[:1].isalnum() and " " in out[-1]
                 opens = opens and not (prev.strip() and re.match(r"[\s,;]", part))  # Bilmadim…" dedi -> Билмадим…» деди
                 if prev.isdigit() and not depth:  # an inch mark, not a quote: 5" quvur
                     out.append('"')
@@ -776,6 +779,7 @@ class UzTransliterator:
                     depth = depth + 1 if opens else max(depth - 1, 0)
                     out.append("«" if opens else "»")
             out.append(part)
+            depth = max(depth + part.count("«") - part.count("»"), 0)  # typed «» count too: «Model 5" -> «Модель 5»
         return "".join(out)
 
     def __check_global_rules(self, word: str):
@@ -934,18 +938,20 @@ class UzTransliterator:
             found = []
             j = k + step
             while 0 <= j < len(tokens) and len(found) < 2 and tokens[j] != "\n":
-                if step < 0 and tokens[j][-1] in ".!?":  # end of the sentence before
+                initial = sum(c.isalpha() for c in tokens[j]) == 1  # Б. in Ш. Б. АЛИЕВ does not end a sentence
+                if step < 0 and tokens[j][-1] in ".!?" and not initial:  # end of the sentence before
                     break
                 if any(c.isalpha() for c in tokens[j]):  # skip — and other signs
                     found.append(tokens[j])
-                if step > 0 and tokens[j][-1] in ".!?":
+                if step > 0 and tokens[j][-1] in ".!?" and not initial:
                     break
                 j += step
             return found
         for k, word in enumerate(tokens):
             if sum(c.isalpha() for c in word) == 1 and word.isupper():
-                if re.fullmatch(r"\W*[^\W\d_аеёиоуэюяўАЕЁИОУЭЮЯЎaeiouAEIOU]\.", word):  # a consonant is an initial, its surname decides: Ш. АЛИЕВ, МЧЖ Ш. Алиев
-                    around = near(k, 1)
+                if re.fullmatch(r"\W*[^\W\d_аеёиоуэюяўАЕЁИОУЭЮЯЎaeiouAEIOU]\.\W*", word):  # a consonant is an initial, its surname decides: Ш. АЛИЕВ, МЧЖ Ш. Алиев, АЛИЕВ Ш.
+                    around = near(k, 1) if word[-1] == "." else []
+                    around = around or near(k, -1)
                 else:
                     around = near(k, -1) + (near(k, 1) if word[-1] not in ".!?" else [])
                 if around and all(w.isupper() for w in around) and any(re.search(r"[^\W\d_]{2}", w) for w in around):
@@ -966,5 +972,6 @@ class UzTransliterator:
         if to == "cyr":
             # a lone apostrophe has no letter to convert it with; next to a number it is a mark: 5 ' 30
             text = re.sub(r"(?<!\d\s)(?<!\S)['`ʻʼ‘’](?!\S)(?!\s\d)", "ъ", text)
+            text = re.sub(r"[тТ][сС](?=[еЕ][хХ])", lambda m: "Ц" if m[0][1].isupper() else "ц", text)  # avtotsex -> автоцех
 
         return text
