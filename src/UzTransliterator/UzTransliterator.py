@@ -771,7 +771,7 @@ class UzTransliterator:
                 after_open = len(out) > 1 and out[-2] == "«" and not out[-1] and part[:1].isalnum()  # ""Sharq" nashriyoti" -> «Шарқ» нашриёти»
                 opens = (prev.isspace() or prev in '([{«—–-:№/=…,;\ufeff') and (not depth or (prev.isspace() or prev in "([{") and part[:1].isalnum() or after_open)
                 # a sign glued before a letter opens even after a missed closing quote: a/"b", but "-"belgisi closes
-                opens = opens or prev in '([{—–-:№/=' and prev and part[:1].isalnum() and " " in out[-1]
+                opens = opens or prev in '([{№/=' and prev and part[:1].isalnum() and " " in out[-1]
                 opens = opens and not (prev.strip() and re.match(r"[\s,;]", part))  # Bilmadim…" dedi -> Билмадим…» деди
                 if prev.isdigit() and not depth:  # an inch mark, not a quote: 5" quvur
                     out.append('"')
@@ -950,7 +950,8 @@ class UzTransliterator:
         for k, word in enumerate(tokens):
             if sum(c.isalpha() for c in word) == 1 and word.isupper():
                 if re.fullmatch(r"\W*[^\W\d_аеёиоуэюяўАЕЁИОУЭЮЯЎaeiouAEIOU]\.\W*", word):  # a consonant is an initial, its surname decides: Ш. АЛИЕВ, МЧЖ Ш. Алиев, АЛИЕВ Ш.
-                    around = near(k, 1) if word[-1] == "." else []
+                    after_surname = k and re.search(r"[ОЕЁ]ВА?$", tokens[k - 1])  # АЛИЕВ Ш. Мажлис тугади -> ALIYEV SH.
+                    around = near(k, 1) if word[-1] == "." and not after_surname else []
                     around = around or near(k, -1)
                 else:
                     around = near(k, -1) + (near(k, 1) if word[-1] not in ".!?" else [])
@@ -972,6 +973,6 @@ class UzTransliterator:
         if to == "cyr":
             # a lone apostrophe has no letter to convert it with; next to a number it is a mark: 5 ' 30
             text = re.sub(r"(?<!\d\s)(?<!\S)['`ʻʼ‘’](?!\S)(?!\s\d)", "ъ", text)
-            text = re.sub(r"[тТ][сС](?=[еЕ][хХ])", lambda m: "Ц" if m[0][1].isupper() else "ц", text)  # avtotsex -> автоцех
+            text = re.sub(r"[тТ][сС](?=[еЕ][хХ])", lambda m: "Ц" if m[0][0].isupper() else "ц", text)  # avtotsex -> автоцех
 
         return text
