@@ -21,16 +21,19 @@ CASES = [
     ('("Siti") —"Ha"', "lat", "cyr", "(«Сити») —«Ҳа»"),
     ('"Siti"', "lat", "nlt", '"Siti"'),
     ('"kel-" dedi, "1990" yil', "lat", "cyr", "«кел-» деди, «1990» йил"),
+    ('Nomi:"Siti" №"A"', "lat", "cyr", "Номи:«Сити» №«А»"),
     ("«Сити»да ютди", "cyr", "lat", '"Siti"da yutdi'),
     # surnames and names keep the y
     ("Авазяров Муҳаммадёрова Каримовна", "cyr", "lat", "Avazyarov Muhammadyorova Karimovna"),
     ("АВАЗЯРОВ Авазяровлар Авазяров-Каримов", "cyr", "lat", "AVAZYAROV Avazyarovlar Avazyarov-Karimov"),
-    ("Авазяровдир Авазяровми Авазяровларнинг", "cyr", "lat", "Avazyarovdir Avazyarovmi Avazyarovlarning"),
+    ("Авазяровдир Авазяровми Авазяровларнинг Авазяровдай", "cyr", "lat", "Avazyarovdir Avazyarovmi Avazyarovlarning Avazyarovday"),
     ("«Дилёра» (Ортиқёр), (самолёт)", "cyr", "lat", '"Dilyora" (Ortiqyor), (samolyot)'),
     ("сентябр бюджет", "cyr", "lat", "sentabr budjet"),
     # capitals
     ("ЯНВАРЬ ШАРТНОМА МЧЖ", "cyr", "lat", "YANVAR SHARTNOMA MCHJ"),
     ("Ш.А. Каримов Шамол", "cyr", "lat", "Sh.A. Karimov Shamol"),
+    ("МЕН ВА Я, КЕЛ Ё КЕТ", "cyr", "lat", "MEN VA YA, KEL YO KET"),
+    ("Я келдим", "cyr", "lat", "Ya keldim"),
 ]
 
 

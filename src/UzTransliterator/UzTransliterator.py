@@ -639,8 +639,8 @@ class UzTransliterator:
         word, i = self.__remove_symbols_starting(word, i)
 
         # surnames keep the y: Авазяров -> Avazyarov, Муҳаммадёрова -> Muhammadyorova
-        # also АВАЗЯРОВ, Авазяровлар, Авазяровдир, Авазяров-Каримов
-        surname = word[:1].isupper() and re.search(r"\w[оеё]в(а|на|ич)?(лар)?(нинг|га|ни|да|дан)?(дир|ми|ники|дек|чи)?(?=-|$)", word.lower())
+        # also АВАЗЯРОВ, Авазяровлар, Авазяровдай, Авазяров-Каримов: any ending after -ов
+        surname = word[:1].isupper() and re.search(r"\w[оеё]в(а|на|ич)?[а-яёўқғҳ]*(?=-|$)", word.lower())
 
         y_map1 = {
             'е': 'е', 'Е': 'E',
@@ -757,6 +757,13 @@ class UzTransliterator:
         return word, i
         # edn of deleting symbols from start of the word
 
+    @staticmethod
+    def __cyr_quotes(line: str):  # "Siti" -> «Siti»
+        if line.count('"') % 2 == 0:  # pairs: Nomi:"Siti" -> Nomi:«Siti»
+            return re.sub(r'"([^"]*)"', r"«\1»", line)
+        # odd count: a quote with a space or opening sign before it and a letter after it opens
+        return re.sub(r'(?<![^\s(\[{«—–-])"(?=\S)', "«", line).replace('"', "»")
+
     def __check_global_rules(self, word: str):
         # global rule 1: whether Roman number
         w = word.replace('-', '', 1) # XV-XVI -> XVXVI
@@ -783,7 +790,7 @@ class UzTransliterator:
         if from_ == "lat":  # latinchadagi o' va g' ni ustilarini bir xilga keltirish
             text = re.sub(r"(?<=[^\W\d_])[`ʻ‘](?=[^\W\d_])", "’", text)  # san`at, sanʻat -> san’at
             if to == "cyr":  # "Siti"da -> «Siti»da, ("Siti") -> («Siti»)
-                text = re.sub(r'(?<![^\s(\[{«—–-])"(?=\S)', "«", text).replace('"', "»")
+                text = "\n".join(self.__cyr_quotes(line) for line in text.split("\n"))
             text = text.replace("g'", "g‘")
             text = text.replace("o'", "o‘")
             text = text.replace("g`", "g‘")
@@ -906,6 +913,11 @@ class UzTransliterator:
             if word.isupper() and re.search(r"[^\W\d_]{2}", word):  # not initials like Ш.А.
                 cnv_word = cnv_word.upper()  # ШАРТНОМА -> SHARTNOMA, SAN’AT -> САНЪАТ
             cnv_words.append(cnv_word)
+
+        for k, word in enumerate(tokens):  # МЕН ВА Я -> MEN VA YA, КЕЛ Ё КЕТ -> KEL YO KET
+            if sum(c.isalpha() for c in word) == 1 and word.isupper() and any(
+                    re.search(r"[^\W\d_]{2}", w) and w.isupper() for w in tokens[max(k - 1, 0):k + 2] if w != word):
+                cnv_words[k] = cnv_words[k].upper()
 
         if to in ["cyr"]:
             self.__check_change_date_to_cyr(cnv_words)  # latin->cyrill o'girilganda sanalar oldiga chiziq o'chiriladi: 2021-yil 10-mart -> 2021 йил 10 март
