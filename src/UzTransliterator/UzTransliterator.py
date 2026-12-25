@@ -814,14 +814,11 @@ class UzTransliterator:
             wl = len(word)
             # found = False
             # search_ex = True
-            for c in range(wl):  # check token is start by symbols, add it to converted string
-                i = c
-                if word[c].isalpha():
-                    break
-                else:
-                    cnv_word += word[c]
+            while i < wl and not word[i].isalpha():  # check token is start by symbols, add it to converted string
+                cnv_word += word[i]
+                i += 1
 
-            if i < wl-1:
+            if i < wl:  # a one-letter word like "u" or "(a" is converted too
                 for j in range(wl, 2, -1):  # search starting chunk of the string from exword
                     chunk = word[i:j]   # word[i:i+j]
                     # print(i, j, "chunk=", chunk)
