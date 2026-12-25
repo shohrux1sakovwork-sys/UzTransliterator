@@ -29,6 +29,7 @@ CASES = [
     ('"Siti, dedi. "Ha"', "lat", "cyr", "«Сити, деди. «Ҳа»"),
     ('"a"/"b" "a","b"', "lat", "cyr", "«а»/«б» «а»,«б»"),
     ('""Sharq" nashriyoti"', "lat", "cyr", "««Шарқ» нашриёти»"),
+    ('"Kompaniya ("Sharq") haqida"', "lat", "cyr", "«Компания («Шарқ») ҳақида»"),
     ('"" \ufeff"Ha"', "lat", "cyr", "«» \ufeff«Ҳа»"),
     ('Bilmadim…" dedi u. dedi…"Yana"', "lat", "cyr", "Билмадим…» деди у. деди…«Яна»"),
     ('"MChJ "Sharq"" va "Siti"', "lat", "cyr", "«МЧЖ «Шарқ»» ва «Сити»"),
