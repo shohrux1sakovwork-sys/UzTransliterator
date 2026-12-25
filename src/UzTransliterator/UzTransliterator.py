@@ -105,6 +105,7 @@ class _CharMapping:
             # 'ю': 'yu',
             # 'я': 'ya',
             'ь': '',  # independent of upper/lower case
+            'Ь': '',
 
             # rule объект [Kitob: o'zbek adabiy tili ish yuritish daftari 43,47-bet]
             'ЪЕ': 'YE',
@@ -211,6 +212,7 @@ class _CharMapping:
             # 'ю': 'yu',
             # 'я': 'ya',
             'ь': '',  # independent of upper/lower case
+            'Ь': '',
 
             # rule объект [Kitob: o'zbek adabiy tili ish yuritish daftari 43,47-bet]
             'ЪЕ': 'YE',
@@ -636,6 +638,9 @@ class UzTransliterator:
     def __cyr_rule3(self, word: str, i: int):  # [е,ё,ю,я] harflari undosh tovushlardan keyin kelganda [e,o,u,a] shaklida o'giriladi, masalan sentabr, istisno holatlar mavjud:samalyot
         word, i = self.__remove_symbols_starting(word, i)
 
+        # surnames keep the y: Авазяров -> Avazyarov, Муҳаммадёрова -> Muhammadyorova
+        surname = re.fullmatch(r"[А-ЯЁЎҚҒҲ][а-яёўқғҳ]+[оеё]в(а|на|ич)?(нинг|га|ни|да|дан)?", word)
+
         y_map1 = {
             'е': 'е', 'Е': 'E',
             'ё': 'o', 'Ё': 'O',
@@ -658,7 +663,7 @@ class UzTransliterator:
                 return y_map2[word[i]]
             if word[i] in ['ё', 'Ё'] and word[i - 1] in ['н', 'Н']:
                 return y_map2[word[i]]
-            if word[i - 1] not in self.__cyr_vowel:  # bulardan oldingi harf undosh bulsa # word[i - 1] not in ['(', '"', '-', '-', '.', ',', '?', '!']
+            if word[i - 1] not in self.__cyr_vowel and not surname:  # bulardan oldingi harf undosh bulsa # word[i - 1] not in ['(', '"', '-', '-', '.', ',', '?', '!']
                 return y_map1[word[i]]
         return y_map2[word[i]]
 
@@ -894,6 +899,8 @@ class UzTransliterator:
                             cnv_word += word[i]
 
                         i += 1
+            if from_ == "cyr" and word.isupper() and sum(c.isalpha() for c in word) > 1:
+                cnv_word = cnv_word.upper()  # ШАРТНОМА -> SHARTNOMA, not ShARTNOMA
             cnv_words.append(cnv_word)
 
         if to in ["cyr"]:
