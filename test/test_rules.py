@@ -19,7 +19,7 @@ CASES = [
     # цех is written tsex, both ways
     ("цех цехда ЦЕХ", "cyr", "lat", "tsex tsexda TSEX"),
     ("tsex sex", "lat", "cyr", "цех цех"),
-    ("йиғув-цехи автоцех", "cyr", "lat", "yig‘uv-tsexi avtotsex"),
+    ("йиғув-цехи автоцех Йиғув-Цехи Авто-Цех", "cyr", "lat", "yig‘uv-tsexi avtotsex Yig‘uv-Tsexi Avto-Tsex"),
     ("yig‘uv-tsexi avtotsex TSEX Yig‘uv-Tsexi", "lat", "cyr", "йиғув-цехи автоцех ЦЕХ Йиғув-Цехи"),
     # quotes
     ('"Siti"da yutdi', "lat", "cyr", "«Сити»да ютди"),
@@ -38,6 +38,7 @@ CASES = [
     ('"kel dedi. Keyin a/"b" yozdi', "lat", "cyr", "«кел деди. Кейин а/«б» ёзди"),
     ('"-"belgisi "Tel:"ga "Siti-"da', "lat", "cyr", "«-»белгиси «Тел:»га «Сити-»да"),
     ('"Yangi Siti-"da "Umumiy Tel:"ga', "lat", "cyr", "«Янги Сити-»да «Умумий Тел:»га"),
+    ('"Shartnoma №"ni', "lat", "cyr", "«Шартнома №»ни"),
     ('«Model 5" 5" quvur', "lat", "cyr", '«Модель 5» 5" қувур'),
     # a consonant initial is decided by its surname
     ("МЕН КЕЛДИМ. Ш. АЛИЕВ КЕТДИ", "cyr", "lat", "MEN KELDIM. SH. ALIYEV KETDI"),
@@ -45,6 +46,7 @@ CASES = [
     ("АЛИЕВ Ш., ВАЛИЕВ Ч.", "cyr", "lat", "ALIYEV SH., VALIYEV CH."),
     ("МЧЖ Ш. Б. АЛИЕВ", "cyr", "lat", "MCHJ SH. B. ALIYEV"),
     ("АЛИЕВ Ш. Мажлис тугади.", "cyr", "lat", "ALIYEV SH. Majlis tugadi."),
+    ("АЛИЕВ Ш. Ч. Мажлис. РАҲИМЗОДА Ш. Мажлис.", "cyr", "lat", "ALIYEV SH. CH. Majlis. RAHIMZODA SH. Majlis."),
     ('""Sharq" nashriyoti"', "lat", "cyr", "««Шарқ» нашриёти»"),
     ('"Kompaniya ("Sharq") haqida"', "lat", "cyr", "«Компания («Шарқ») ҳақида»"),
     ('"" \ufeff"Ha"', "lat", "cyr", "«» \ufeff«Ҳа»"),

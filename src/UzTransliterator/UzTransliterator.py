@@ -628,7 +628,7 @@ class UzTransliterator:
     def __cyr_rule2(self, word: str, i: int):  # 2ta unli orasida kelgan ц harfi ts harfi shaklida o'giriladi
         word, i = self.__remove_symbols_starting(word, i)
 
-        s_map1 = {'ц': 'ts', 'Ц': 'TS'}
+        s_map1 = {'ц': 'ts', 'Ц': 'TS' if word[i + 1:i + 2].isupper() else 'Ts'}  # Авто-Цех -> Avto-Tsex
         s_map2 = {'ц': 's', 'Ц': 'S'}
         if word[i + 1:i + 3].lower() == "ех":  # цех is tsex anywhere: йиғув-цехи -> yig‘uv-tsexi
             return s_map1[word[i]]
@@ -771,7 +771,7 @@ class UzTransliterator:
                 after_open = len(out) > 1 and out[-2] == "«" and not out[-1] and part[:1].isalnum()  # ""Sharq" nashriyoti" -> «Шарқ» нашриёти»
                 opens = (prev.isspace() or prev in '([{«—–-:№/=…,;\ufeff') and (not depth or (prev.isspace() or prev in "([{") and part[:1].isalnum() or after_open)
                 # a sign glued before a letter opens even after a missed closing quote: a/"b", but "-"belgisi closes
-                opens = opens or prev in '([{№/=' and prev and part[:1].isalnum() and " " in out[-1]
+                opens = opens or prev in '([{/=' and prev and part[:1].isalnum() and " " in out[-1]
                 opens = opens and not (prev.strip() and re.match(r"[\s,;]", part))  # Bilmadim…" dedi -> Билмадим…» деди
                 if prev.isdigit() and not depth:  # an inch mark, not a quote: 5" quvur
                     out.append('"')
@@ -950,7 +950,10 @@ class UzTransliterator:
         for k, word in enumerate(tokens):
             if sum(c.isalpha() for c in word) == 1 and word.isupper():
                 if re.fullmatch(r"\W*[^\W\d_аеёиоуэюяўАЕЁИОУЭЮЯЎaeiouAEIOU]\.\W*", word):  # a consonant is an initial, its surname decides: Ш. АЛИЕВ, МЧЖ Ш. Алиев, АЛИЕВ Ш.
-                    after_surname = k and re.search(r"[ОЕЁ]ВА?$", tokens[k - 1])  # АЛИЕВ Ш. Мажлис тугади -> ALIYEV SH.
+                    j = k - 1
+                    while j >= 0 and re.fullmatch(r"\W*[^\W\d_]\.", tokens[j]):  # skip the other initials: АЛИЕВ Ш. Ч.
+                        j -= 1
+                    after_surname = j >= 0 and re.search(r"([ОЕЁ]ВА?|ЗОДА)$", tokens[j])  # АЛИЕВ Ш. Мажлис тугади -> ALIYEV SH.
                     around = near(k, 1) if word[-1] == "." and not after_surname else []
                     around = around or near(k, -1)
                 else:
