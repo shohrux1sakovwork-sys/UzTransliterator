@@ -39,10 +39,12 @@ CASES = [
     ('"-"belgisi "Tel:"ga "Siti-"da', "lat", "cyr", "«-»белгиси «Тел:»га «Сити-»да"),
     ('"Yangi Siti-"da "Umumiy Tel:"ga', "lat", "cyr", "«Янги Сити-»да «Умумий Тел:»га"),
     ('"Shartnoma №"ni', "lat", "cyr", "«Шартнома №»ни"),
+    ('"Manzil: lex.uz/"ga, "Formula x ="ni', "lat", "cyr", "«Манзил: лех.уз/»га, «Формула х =»ни"),
     ('«Model 5" 5" quvur', "lat", "cyr", '«Модель 5» 5" қувур'),
     # a consonant initial is decided by its surname
     ("МЕН КЕЛДИМ. Ш. АЛИЕВ КЕТДИ", "cyr", "lat", "MEN KELDIM. SH. ALIYEV KETDI"),
     ("МЧЖ Ш. Алиев", "cyr", "lat", "MCHJ Sh. Aliyev"),
+    ("ТАНЛОВ Ш. Алиев", "cyr", "lat", "TANLOV Sh. Aliyev"),
     ("АЛИЕВ Ш., ВАЛИЕВ Ч.", "cyr", "lat", "ALIYEV SH., VALIYEV CH."),
     ("МЧЖ Ш. Б. АЛИЕВ", "cyr", "lat", "MCHJ SH. B. ALIYEV"),
     ("АЛИЕВ Ш. Мажлис тугади.", "cyr", "lat", "ALIYEV SH. Majlis tugadi."),
