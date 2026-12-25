@@ -95,6 +95,7 @@ class _CharMapping:
             'ч': 'ch',
             'нг': 'ng',
             'ъ': '’',
+            'Ъ': '’',
 
             'йю': 'yyu',
             'йё': 'yyo',
@@ -201,6 +202,7 @@ class _CharMapping:
             'ч': 'ç',
             # 'нг': 'ng',
             'ъ': '’',
+            'Ъ': '’',
             'йю': 'yyu',
             'йё': 'yyo',
 
@@ -771,6 +773,8 @@ class UzTransliterator:
         sc_map = self.__cmap[from_ + '_' + to]  # selected script mapping
 
         if from_ == "lat":  # latinchadagi o' va g' ni ustilarini bir xilga keltirish
+            text = re.sub(r"(?<=[^\W\d_])[`ʻ‘](?=[^\W\d_])", "’", text)  # san`at, sanʻat -> san’at
+            text = re.sub(r'(?<!\S)"', "«", text).replace('"', "»")  # "Siti"da -> «Siti»da
             text = text.replace("g'", "g‘")
             text = text.replace("o'", "o‘")
             text = text.replace("g`", "g‘")
@@ -792,6 +796,9 @@ class UzTransliterator:
             text = text.replace("'", "’")  # boshqa belgilarni ъ ni kodiga utirish
             text = text.replace("ʼ", "’")  # boshqa belgilarni ъ ni kodiga utirish
             # text = text.replace("’", "’")  # boshqa belgilarni ъ ni kodiga utirish
+
+        if from_ == "cyr":
+            text = text.replace("«", '"').replace("»", '"')  # «Сити»да -> "Siti"da
 
         if from_ == "nlt":
             text = text.replace("'", "’")  # boshqa belgilarni ъ ni kodiga utirish
@@ -900,5 +907,9 @@ class UzTransliterator:
 
         if from_ == "cyr" and to in ["lat", "nlt"]:
             text = text.replace(" \*-", "-")  # date dagi uzgarihslar uchun
+
+        if to == "cyr":
+            text = re.sub(r"(?<=[А-ЯЁЎҚҒҲ])ъ(?=[А-ЯЁЎҚҒҲ])", "Ъ", text)  # САНъАТ -> САНЪАТ
+            text = re.sub(r"(?<!\S)['`ʻʼ‘’](?!\S)", "ъ", text)  # a lone apostrophe has no letter to convert it with
 
         return text
