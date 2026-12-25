@@ -759,14 +759,15 @@ class UzTransliterator:
 
     @staticmethod
     def __cyr_quotes(text: str):  # "Siti"da -> «Siti»da
-        # a quote opens when it stands at the start, after a space or after ( [ { « — – - : № / = … ",
+        # a quote opens when it stands at the start, after a space or after ( [ { « — – - : № / = … , ; ",
         # and either no quote is open or a space is before it and a letter after (a nested or missed one: "MChJ "Sharq"");
         # any other quote closes. "Diqqat:", dedi -> «Diqqat:», dedi; kettim", dedi. "Yana -> kettim», dedi. «Yana
         out, depth = [], 0  # quotes open now
         for k, part in enumerate(text.split('"')):
             if k:
                 prev = out[-1][-1:]  # '' at the start or right after another quote
-                opens = (prev.isspace() or prev in '([{«—–-:№/=…') and (not depth or prev.isspace() and part[:1].isalnum())
+                after_open = len(out) > 1 and out[-2] == "«" and not out[-1]  # ""Sharq" nashriyoti" -> «Шарқ» нашриёти»
+                opens = (prev.isspace() or prev in '([{«—–-:№/=…,;') and (not depth or prev.isspace() and part[:1].isalnum() or after_open)
                 opens = opens and not (prev.strip() and re.match(r"[\s,;]", part))  # Bilmadim…" dedi -> Билмадим…» деди
                 depth = depth + 1 if opens else max(depth - 1, 0)
                 out.append("«" if opens else "»")
