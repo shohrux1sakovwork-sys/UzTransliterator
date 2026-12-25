@@ -767,6 +767,7 @@ class UzTransliterator:
             if k:
                 prev = out[-1][-1:]  # '' at the start or right after another quote
                 opens = (prev.isspace() or prev in '([{«—–-:№/=…') and (not is_open or prev.isspace() and part[:1].isalnum())
+                opens = opens and not (prev.strip() and re.match(r"[\s,;]", part))  # Bilmadim…" dedi -> Билмадим…» деди
                 is_open = opens
                 out.append("«" if opens else "»")
             out.append(part)
@@ -925,9 +926,10 @@ class UzTransliterator:
         # МЕН ВА Я -> MEN VA YA, КЕЛ Ё КЕТ -> KEL YO KET, but МЧЖ Ш. Алиев -> MCHJ Sh. Aliyev
         def in_capitals(w):
             return w.isupper() and re.search(r"[^\W\d_]{2}", w)
-        for k, word in enumerate(tokens):
-            near = [w for w in tokens[max(k - 1, 0):k] + tokens[k + 1:k + 2] if not w.isspace()]
-            if sum(c.isalpha() for c in word) == 1 and word.isupper() and near and all(map(in_capitals, near)):
+        words = [k for k, w in enumerate(tokens) if any(c.isalpha() for c in w)]  # skip — and other signs
+        for n, k in enumerate(words):
+            near = [tokens[j] for j in words[max(n - 1, 0):n] + words[n + 1:n + 2]]
+            if sum(c.isalpha() for c in tokens[k]) == 1 and tokens[k].isupper() and near and all(map(in_capitals, near)):
                 cnv_words[k] = cnv_words[k].upper()
 
         if to in ["cyr"]:
