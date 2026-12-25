@@ -768,9 +768,13 @@ class UzTransliterator:
                 prev = out[-1][-1:]  # '' at the start or right after another quote
                 after_open = len(out) > 1 and out[-2] == "«" and not out[-1] and part[:1].isalnum()  # ""Sharq" nashriyoti" -> «Шарқ» нашриёти»
                 opens = (prev.isspace() or prev in '([{«—–-:№/=…,;\ufeff') and (not depth or (prev.isspace() or prev in "([{") and part[:1].isalnum() or after_open)
+                opens = opens or prev in '([{—–-:№/=' and prev and part[:1].isalnum()  # a sign glued before a letter opens even after a missed closing quote: a/"b"
                 opens = opens and not (prev.strip() and re.match(r"[\s,;]", part))  # Bilmadim…" dedi -> Билмадим…» деди
-                depth = depth + 1 if opens else max(depth - 1, 0)
-                out.append("«" if opens else "»")
+                if prev.isdigit() and not depth:  # an inch mark, not a quote: 5" quvur
+                    out.append('"')
+                else:
+                    depth = depth + 1 if opens else max(depth - 1, 0)
+                    out.append("«" if opens else "»")
             out.append(part)
         return "".join(out)
 
@@ -940,7 +944,10 @@ class UzTransliterator:
             return found
         for k, word in enumerate(tokens):
             if sum(c.isalpha() for c in word) == 1 and word.isupper():
-                around = near(k, -1) + (near(k, 1) if word[-1] not in ".!?" else [])
+                if re.fullmatch(r"\W*[^\W\d_аеёиоуэюяўАЕЁИОУЭЮЯЎaeiouAEIOU]\.", word):  # a consonant is an initial, its surname decides: Ш. АЛИЕВ, МЧЖ Ш. Алиев
+                    around = near(k, 1)
+                else:
+                    around = near(k, -1) + (near(k, 1) if word[-1] not in ".!?" else [])
                 if around and all(w.isupper() for w in around) and any(re.search(r"[^\W\d_]{2}", w) for w in around):
                     cnv_words[k] = cnv_words[k].upper()
 

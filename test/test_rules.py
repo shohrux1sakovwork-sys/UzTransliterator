@@ -16,6 +16,9 @@ CASES = [
     ("shchng ’", "lat", "cyr", "шчнг ъ"),
     ("5 ' 30", "lat", "cyr", "5 ’ 30"),
     ("ЪЬ", "cyr", "lat", "’"),
+    # цех is written tsex, both ways
+    ("цех цехда ЦЕХ", "cyr", "lat", "tsex tsexda TSEX"),
+    ("tsex sex", "lat", "cyr", "цех цех"),
     # quotes
     ('"Siti"da yutdi', "lat", "cyr", "«Сити»да ютди"),
     ('("Siti") —"Ha"', "lat", "cyr", "(«Сити») —«Ҳа»"),
@@ -28,6 +31,12 @@ CASES = [
     ('"Diqqat:", dedi. -"Ha" " Siti "', "lat", "cyr", "«Диққат:», деди. -«Ҳа» « Сити »"),
     ('"Siti, dedi. "Ha"', "lat", "cyr", "«Сити, деди. «Ҳа»"),
     ('"a"/"b" "a","b"', "lat", "cyr", "«а»/«б» «а»,«б»"),
+    # an inch mark after a number stays; a sign glued before a letter opens after a missed closing quote
+    ('5" quvur, "1990" yil, 2"', "lat", "cyr", '5" қувур, «1990» йил, 2"'),
+    ('"kel dedi. Keyin a/"b" yozdi', "lat", "cyr", "«кел деди. Кейин а/«б» ёзди"),
+    # a consonant initial is decided by its surname
+    ("МЕН КЕЛДИМ. Ш. АЛИЕВ КЕТДИ", "cyr", "lat", "MEN KELDIM. SH. ALIYEV KETDI"),
+    ("МЧЖ Ш. Алиев", "cyr", "lat", "MCHJ Sh. Aliyev"),
     ('""Sharq" nashriyoti"', "lat", "cyr", "««Шарқ» нашриёти»"),
     ('"Kompaniya ("Sharq") haqida"', "lat", "cyr", "«Компания («Шарқ») ҳақида»"),
     ('"" \ufeff"Ha"', "lat", "cyr", "«» \ufeff«Ҳа»"),
