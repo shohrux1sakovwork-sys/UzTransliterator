@@ -25,10 +25,12 @@ CASES = [
     ('"Ketdim", dedi. "Yana"', "lat", "cyr", "«Кетдим», деди. «Яна»"),
     ('"Ha!"da', "lat", "cyr", "«Ҳа!»да"),
     ('"Tog‘", "50%"li', "lat", "cyr", "«Тоғ», «50%»ли"),
+    ('"Diqqat:", dedi. -"Ha" " Siti "', "lat", "cyr", "«Диққат:», деди. -«Ҳа» « Сити »"),
     ("«Сити»да ютди", "cyr", "lat", '"Siti"da yutdi'),
     # surnames and names keep the y
     ("Авазяров Муҳаммадёрова Каримовна", "cyr", "lat", "Avazyarov Muhammadyorova Karimovna"),
     ("АВАЗЯРОВ Авазяровлар Авазяров-Каримов", "cyr", "lat", "AVAZYAROV Avazyarovlar Avazyarov-Karimov"),
+    ("«Авазяров»га", "cyr", "lat", '"Avazyarov"ga'),
     ("Авазяровдир Авазяровми Авазяровларнинг Авазяровдай", "cyr", "lat", "Avazyarovdir Avazyarovmi Avazyarovlarning Avazyarovday"),
     ("«Дилёра» (Ортиқёр), (самолёт)", "cyr", "lat", '"Dilyora" (Ortiqyor), (samolyot)'),
     ("сентябр бюджет", "cyr", "lat", "sentabr budjet"),

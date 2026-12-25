@@ -640,7 +640,7 @@ class UzTransliterator:
 
         # surnames keep the y: Авазяров -> Avazyarov, Муҳаммадёрова -> Muhammadyorova
         # also АВАЗЯРОВ, Авазяровлар, Авазяровдай, Авазяров-Каримов: any ending after -ов
-        surname = word[:1].isupper() and re.search(r"\w[оеё]в[а-яёўқғҳ]*(?=-|$)", word.lower())
+        surname = word[:1].isupper() and re.search(r"\w[оеё]в[а-яёўқғҳ]*(?=-|$)", re.sub(r"[^\w-]", "", word).lower())
 
         y_map1 = {
             'е': 'е', 'Е': 'E',
@@ -757,6 +757,20 @@ class UzTransliterator:
         return word, i
         # edn of deleting symbols from start of the word
 
+    @staticmethod
+    def __cyr_quotes(text: str):  # "Siti"da -> «Siti»da
+        # a quote opens if none is open and it stands at the start, after a space or after ( [ { « — – - : № ";
+        # any other quote closes. "Diqqat:", dedi -> «Diqqat:», dedi; kettim", dedi. "Yana -> kettim», dedi. «Yana
+        out, is_open = [], False
+        for k, part in enumerate(text.split('"')):
+            if k:
+                prev = out[-1][-1:]  # '' at the start or right after another quote
+                opens = not is_open and (prev.isspace() or prev in '([{«—–-:№')
+                is_open = opens
+                out.append("«" if opens else "»")
+            out.append(part)
+        return "".join(out)
+
     def __check_global_rules(self, word: str):
         # global rule 1: whether Roman number
         w = word.replace('-', '', 1) # XV-XVI -> XVXVI
@@ -783,8 +797,7 @@ class UzTransliterator:
         if from_ == "lat":  # latinchadagi o' va g' ni ustilarini bir xilga keltirish
             text = re.sub(r"(?<=[^\W\d_])[`ʻ‘](?=[^\W\d_])", "’", text)  # san`at, sanʻat -> san’at
             if to == "cyr":  # "Siti"da -> «Siti»da, ("Siti") -> («Siti»)
-                # a quote opens at the start, after a space or one of ( [ { « — – : №, and before a non-space
-                text = re.sub(r'(?<![^\s(\[{«—–:№])"(?=\S)', "«", text).replace('"', "»")
+                text = self.__cyr_quotes(text)
             text = text.replace("g'", "g‘")
             text = text.replace("o'", "o‘")
             text = text.replace("g`", "g‘")
