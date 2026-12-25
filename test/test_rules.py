@@ -22,6 +22,8 @@ CASES = [
     ('"Siti"', "lat", "nlt", '"Siti"'),
     ('"kel-" dedi, "1990" yil', "lat", "cyr", "«кел-» деди, «1990» йил"),
     ('Nomi:"Siti" №"A"', "lat", "cyr", "Номи:«Сити» №«А»"),
+    ('"Ketdim", dedi. "Yana"', "lat", "cyr", "«Кетдим», деди. «Яна»"),
+    ('"Ha!"da', "lat", "cyr", "«Ҳа!»да"),
     ("«Сити»да ютди", "cyr", "lat", '"Siti"da yutdi'),
     # surnames and names keep the y
     ("Авазяров Муҳаммадёрова Каримовна", "cyr", "lat", "Avazyarov Muhammadyorova Karimovna"),
@@ -34,6 +36,7 @@ CASES = [
     ("Ш.А. Каримов Шамол", "cyr", "lat", "Sh.A. Karimov Shamol"),
     ("МЕН ВА Я, КЕЛ Ё КЕТ", "cyr", "lat", "MEN VA YA, KEL YO KET"),
     ("Я келдим", "cyr", "lat", "Ya keldim"),
+    ("Директор МЧЖ Ш. Алиев", "cyr", "lat", "Direktor MCHJ Sh. Aliyev"),
 ]
 
 
