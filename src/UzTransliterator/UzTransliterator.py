@@ -95,6 +95,7 @@ class _CharMapping:
             'ч': 'ch',
             'нг': 'ng',
             'ъ': '’',
+            'Ъ': '’',
 
             'йю': 'yyu',
             'йё': 'yyo',
@@ -104,6 +105,7 @@ class _CharMapping:
             # 'ю': 'yu',
             # 'я': 'ya',
             'ь': '',  # independent of upper/lower case
+            'Ь': '',
 
             # rule объект [Kitob: o'zbek adabiy tili ish yuritish daftari 43,47-bet]
             'ЪЕ': 'YE',
@@ -201,6 +203,7 @@ class _CharMapping:
             'ч': 'ç',
             # 'нг': 'ng',
             'ъ': '’',
+            'Ъ': '’',
             'йю': 'yyu',
             'йё': 'yyo',
 
@@ -209,6 +212,7 @@ class _CharMapping:
             # 'ю': 'yu',
             # 'я': 'ya',
             'ь': '',  # independent of upper/lower case
+            'Ь': '',
 
             # rule объект [Kitob: o'zbek adabiy tili ish yuritish daftari 43,47-bet]
             'ЪЕ': 'YE',
@@ -565,6 +569,21 @@ class _CharMapping:
 
 import os
 
+_SURNAME = re.compile(r"\w(?:[оеё]в|зод)[а-яёўқғҳ]*(?=-|$)")
+_CAPS_WORD = re.compile(r"[^\W\d_]{2}")
+_INITIAL = re.compile(r"\W*[^\W\d_]\.")
+_CONSONANT_INITIAL = re.compile(r"\W*[^\W\d_аеёиоуэюяўАЕЁИОУЭЮЯЎaeiouAEIOU]\.\W*")
+_LONE_APOSTROPHE = re.compile(r"(?<!\d\s)(?<!\S)['`ʻʼ‘’](?!\S)(?!\s\d)")
+
+
+def _is_surname(word):
+    return word[:1].isupper() and _SURNAME.search(re.sub(r"[^\w-]", "", word).lower())
+
+
+def _is_caps_word(word):
+    return word.isupper() and _CAPS_WORD.search(word)
+
+
 class UzTransliterator:
     __cmap = {}
     __cyr_vowel = []
@@ -624,8 +643,10 @@ class UzTransliterator:
     def __cyr_rule2(self, word: str, i: int):  # 2ta unli orasida kelgan ц harfi ts harfi shaklida o'giriladi
         word, i = self.__remove_symbols_starting(word, i)
 
-        s_map1 = {'ц': 'ts', 'Ц': 'TS'}
+        s_map1 = {'ц': 'ts', 'Ц': 'TS' if word[i + 1:i + 2].isupper() else 'Ts'}
         s_map2 = {'ц': 's', 'Ц': 'S'}
+        if word[i + 1:i + 3].lower() == "ех":
+            return s_map1[word[i]]
         if i - 1 >= 0 and i + 1 < len(word):
             if word[i - 1] in self.__cyr_vowel and word[i + 1] in self.__cyr_vowel:
                 return s_map1[word[i]]
@@ -633,6 +654,8 @@ class UzTransliterator:
 
     def __cyr_rule3(self, word: str, i: int):  # [е,ё,ю,я] harflari undosh tovushlardan keyin kelganda [e,o,u,a] shaklida o'giriladi, masalan sentabr, istisno holatlar mavjud:samalyot
         word, i = self.__remove_symbols_starting(word, i)
+
+        surname = _is_surname(word)
 
         y_map1 = {
             'е': 'е', 'Е': 'E',
@@ -656,7 +679,7 @@ class UzTransliterator:
                 return y_map2[word[i]]
             if word[i] in ['ё', 'Ё'] and word[i - 1] in ['н', 'Н']:
                 return y_map2[word[i]]
-            if word[i - 1] not in self.__cyr_vowel:  # bulardan oldingi harf undosh bulsa # word[i - 1] not in ['(', '"', '-', '-', '.', ',', '?', '!']
+            if word[i - 1] not in self.__cyr_vowel and not surname:  # bulardan oldingi harf undosh bulsa # word[i - 1] not in ['(', '"', '-', '-', '.', ',', '?', '!']
                 return y_map1[word[i]]
         return y_map2[word[i]]
 
@@ -666,6 +689,8 @@ class UzTransliterator:
         e_map1 = {'e': 'е', 'E': 'Е'}  # latin -> kiril
         e_map2 = {'e': 'э', 'E': 'Э'}  # latin -> kiril
 
+        if i == 0:
+            return e_map2[word[i]]
         if i - 1 >= 0 and i + 1 < len(word):
             if not word[i - 1].isalpha(): # endi-endi, bunda 2-endi dan oldin belgi kelgan, энди-енди xatolikda chiqyapti, shuni yuqotish uchun bu kod line
                 return e_map2[word[i]]
@@ -747,6 +772,27 @@ class UzTransliterator:
         return word, i
         # edn of deleting symbols from start of the word
 
+    @staticmethod
+    def __cyr_quotes(text: str):
+        out, open_quotes = [], 0
+        odd = text.count('"') % 2
+        for k, part in enumerate(text.split('"')):
+            if k:
+                prev = out[-1][-1:]
+                after_open = len(out) > 1 and out[-2] == "«" and not out[-1] and part[:1].isalnum()
+                opens = (prev.isspace() or prev in '([{«—–-:№/=…,;\ufeff') and (not open_quotes or (prev.isspace() or prev in "([{") and part[:1].isalnum() or after_open)
+                opens = opens or odd and prev in '([{/=' and prev and part[:1].isalnum() and " " in out[-1]
+                opens = opens and not (prev.strip() and re.match(r"[\s,;]", part))
+                is_inch_mark = prev.isdigit() and not open_quotes
+                if is_inch_mark:
+                    out.append('"')
+                else:
+                    open_quotes = open_quotes + 1 if opens else max(open_quotes - 1, 0)
+                    out.append("«" if opens else "»")
+            out.append(part)
+            open_quotes = max(open_quotes + part.count("«") - part.count("»"), 0)
+        return "".join(out)
+
     def __check_global_rules(self, word: str):
         # global rule 1: whether Roman number
         w = word.replace('-', '', 1) # XV-XVI -> XVXVI
@@ -771,6 +817,9 @@ class UzTransliterator:
         sc_map = self.__cmap[from_ + '_' + to]  # selected script mapping
 
         if from_ == "lat":  # latinchadagi o' va g' ni ustilarini bir xilga keltirish
+            text = re.sub(r"(?<=[^\W\d_])[`ʻ‘](?=[^\W\d_])", "’", text)
+            if to == "cyr":
+                text = self.__cyr_quotes(text)
             text = text.replace("g'", "g‘")
             text = text.replace("o'", "o‘")
             text = text.replace("g`", "g‘")
@@ -793,6 +842,9 @@ class UzTransliterator:
             text = text.replace("ʼ", "’")  # boshqa belgilarni ъ ni kodiga utirish
             # text = text.replace("’", "’")  # boshqa belgilarni ъ ni kodiga utirish
 
+        if from_ == "cyr":
+            text = text.replace("«", '"').replace("»", '"')
+
         if from_ == "nlt":
             text = text.replace("'", "’")  # boshqa belgilarni ъ ni kodiga utirish
             text = text.replace("ʼ", "’")  # boshqa belgilarni ъ ni kodiga utirish
@@ -814,14 +866,11 @@ class UzTransliterator:
             wl = len(word)
             # found = False
             # search_ex = True
-            for c in range(wl):  # check token is start by symbols, add it to converted string
-                i = c
-                if word[c].isalpha():
-                    break
-                else:
-                    cnv_word += word[c]
+            while i < wl and not word[i].isalpha():  # check token is start by symbols, add it to converted string
+                cnv_word += word[i]
+                i += 1
 
-            if i < wl-1:
+            if i < wl:
                 for j in range(wl, 2, -1):  # search starting chunk of the string from exword
                     chunk = word[i:j]   # word[i:i+j]
                     # print(i, j, "chunk=", chunk)
@@ -850,7 +899,7 @@ class UzTransliterator:
                             else:
                                 cnv_word += res
                             found = True
-                            i += j
+                            i = j
                             break
                         # if chunk[0].isalpha() and chunk[-1].isalpha():
                         #     search_ex = False
@@ -890,7 +939,37 @@ class UzTransliterator:
                             cnv_word += word[i]
 
                         i += 1
+            if _is_caps_word(word):
+                cnv_word = cnv_word.upper()
             cnv_words.append(cnv_word)
+
+        def near(k, step):
+            found = []
+            j = k + step
+            while 0 <= j < len(tokens) and len(found) < 2 and tokens[j] != "\n":
+                ends_sentence = tokens[j][-1] in ".!?" and sum(c.isalpha() for c in tokens[j]) != 1
+                if step < 0 and ends_sentence:
+                    break
+                if any(c.isalpha() for c in tokens[j]):
+                    found.append(tokens[j])
+                if step > 0 and ends_sentence:
+                    break
+                j += step
+            return found
+        for k, word in enumerate(tokens):
+            if sum(c.isalpha() for c in word) == 1 and word.isupper():
+                if _CONSONANT_INITIAL.fullmatch(word):
+                    j = k - 1
+                    while j >= 0 and _INITIAL.fullmatch(tokens[j]):
+                        j -= 1
+                    surname_next = k + 1 < len(tokens) and _is_surname(tokens[k + 1]) and not tokens[k + 1].isupper()
+                    after_surname = j >= 0 and not surname_next and tokens[j].isupper() and _is_surname(tokens[j])
+                    around = near(k, 1) if word[-1] == "." and not after_surname else []
+                    around = around or near(k, -1)
+                else:
+                    around = near(k, -1) + (near(k, 1) if word[-1] not in ".!?" else [])
+                if around and all(w.isupper() for w in around) and any(_CAPS_WORD.search(w) for w in around):
+                    cnv_words[k] = cnv_words[k].upper()
 
         if to in ["cyr"]:
             self.__check_change_date_to_cyr(cnv_words)  # latin->cyrill o'girilganda sanalar oldiga chiziq o'chiriladi: 2021-yil 10-mart -> 2021 йил 10 март
@@ -903,5 +982,9 @@ class UzTransliterator:
 
         if from_ == "cyr" and to in ["lat", "nlt"]:
             text = text.replace(" \*-", "-")  # date dagi uzgarihslar uchun
+
+        if to == "cyr":
+            text = _LONE_APOSTROPHE.sub("ъ", text)
+            text = re.sub(r"[тТ][сС](?=[еЕ][хХ])", lambda m: "Ц" if m[0][0].isupper() else "ц", text)
 
         return text
