@@ -760,15 +760,15 @@ class UzTransliterator:
     @staticmethod
     def __cyr_quotes(text: str):  # "Siti"da -> «Siti»da
         # a quote opens when it stands at the start, after a space or after ( [ { « — – - : № / = … ",
-        # and either no quote is open or a space is before it and a letter after (a missed closing quote: "Siti, dedi. "Ha");
+        # and either no quote is open or a space is before it and a letter after (a nested or missed one: "MChJ "Sharq"");
         # any other quote closes. "Diqqat:", dedi -> «Diqqat:», dedi; kettim", dedi. "Yana -> kettim», dedi. «Yana
-        out, is_open = [], False
+        out, depth = [], 0  # quotes open now
         for k, part in enumerate(text.split('"')):
             if k:
                 prev = out[-1][-1:]  # '' at the start or right after another quote
-                opens = (prev.isspace() or prev in '([{«—–-:№/=…') and (not is_open or prev.isspace() and part[:1].isalnum())
+                opens = (prev.isspace() or prev in '([{«—–-:№/=…') and (not depth or prev.isspace() and part[:1].isalnum())
                 opens = opens and not (prev.strip() and re.match(r"[\s,;]", part))  # Bilmadim…" dedi -> Билмадим…» деди
-                is_open = opens
+                depth = depth + 1 if opens else max(depth - 1, 0)
                 out.append("«" if opens else "»")
             out.append(part)
         return "".join(out)
@@ -923,14 +923,25 @@ class UzTransliterator:
                 cnv_word = cnv_word.upper()  # ШАРТНОМА -> SHARTNOMA, SAN’AT -> САНЪАТ
             cnv_words.append(cnv_word)
 
-        # МЕН ВА Я -> MEN VA YA, КЕЛ Ё КЕТ -> KEL YO KET, but МЧЖ Ш. Алиев -> MCHJ Sh. Aliyev
-        def in_capitals(w):
-            return w.isupper() and re.search(r"[^\W\d_]{2}", w)
-        words = [k for k, w in enumerate(tokens) if any(c.isalpha() for c in w)]  # skip — and other signs
-        for n, k in enumerate(words):
-            near = [tokens[j] for j in words[max(n - 1, 0):n] + words[n + 1:n + 2]]
-            if sum(c.isalpha() for c in tokens[k]) == 1 and tokens[k].isupper() and near and all(map(in_capitals, near)):
-                cnv_words[k] = cnv_words[k].upper()
+        # a one-letter word is in capitals when up to two words on each side, within its sentence and line, are:
+        # МЕН ВА Я -> MEN VA YA, КЕЛ Ё КЕТ -> KEL YO KET, but МЧЖ Ш. Алиев -> MCHJ Sh. Aliyev, Я МЧЖ директориман -> Ya
+        def near(k, step):
+            found = []
+            j = k + step
+            while 0 <= j < len(tokens) and len(found) < 2 and tokens[j] != "\n":
+                if step < 0 and tokens[j][-1] in ".!?":  # end of the sentence before
+                    break
+                if any(c.isalpha() for c in tokens[j]):  # skip — and other signs
+                    found.append(tokens[j])
+                if step > 0 and tokens[j][-1] in ".!?":
+                    break
+                j += step
+            return found
+        for k, word in enumerate(tokens):
+            if sum(c.isalpha() for c in word) == 1 and word.isupper():
+                around = near(k, -1) + (near(k, 1) if word[-1] not in ".!?" else [])
+                if around and all(w.isupper() for w in around) and any(re.search(r"[^\W\d_]{2}", w) for w in around):
+                    cnv_words[k] = cnv_words[k].upper()
 
         if to in ["cyr"]:
             self.__check_change_date_to_cyr(cnv_words)  # latin->cyrill o'girilganda sanalar oldiga chiziq o'chiriladi: 2021-yil 10-mart -> 2021 йил 10 март

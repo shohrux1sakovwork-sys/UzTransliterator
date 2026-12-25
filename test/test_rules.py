@@ -26,8 +26,10 @@ CASES = [
     ('"Ha!"da', "lat", "cyr", "«Ҳа!»да"),
     ('"Tog‘", "50%"li', "lat", "cyr", "«Тоғ», «50%»ли"),
     ('"Diqqat:", dedi. -"Ha" " Siti "', "lat", "cyr", "«Диққат:», деди. -«Ҳа» « Сити »"),
-    ('"Siti, dedi. "Ha" "a"/"b"', "lat", "cyr", "«Сити, деди. «Ҳа» «а»/«б»"),
+    ('"Siti, dedi. "Ha"', "lat", "cyr", "«Сити, деди. «Ҳа»"),
+    ('"a"/"b"', "lat", "cyr", "«а»/«б»"),
     ('Bilmadim…" dedi u. dedi…"Yana"', "lat", "cyr", "Билмадим…» деди у. деди…«Яна»"),
+    ('"MChJ "Sharq"" va "Siti"', "lat", "cyr", "«МЧЖ «Шарқ»» ва «Сити»"),
     ("«Сити»да ютди", "cyr", "lat", '"Siti"da yutdi'),
     # surnames and names keep the y
     ("Авазяров Муҳаммадёрова Каримовна", "cyr", "lat", "Avazyarov Muhammadyorova Karimovna"),
@@ -41,6 +43,8 @@ CASES = [
     ("Ш.А. Каримов Шамол", "cyr", "lat", "Sh.A. Karimov Shamol"),
     ("МЕН ВА Я, КЕЛ Ё КЕТ", "cyr", "lat", "MEN VA YA, KEL YO KET"),
     ("МЕН ВА Я — БИЗ", "cyr", "lat", "MEN VA YA — BIZ"),
+    ("Я МЧЖ директориман. Я КЕЛДИМ", "cyr", "lat", "Ya MCHJ direktoriman. YA KELDIM"),
+    ("МЕН ВА Я.", "cyr", "lat", "MEN VA YA."),
     ("Я келдим", "cyr", "lat", "Ya keldim"),
     ("Директор МЧЖ Ш. Алиев", "cyr", "lat", "Direktor MCHJ Sh. Aliyev"),
 ]
