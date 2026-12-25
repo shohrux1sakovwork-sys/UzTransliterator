@@ -639,8 +639,8 @@ class UzTransliterator:
         word, i = self.__remove_symbols_starting(word, i)
 
         # surnames keep the y: Авазяров -> Avazyarov, Муҳаммадёрова -> Muhammadyorova
-        # also АВАЗЯРОВ, Авазяровлар, Авазяров-Каримов
-        surname = word[:1].isupper() and re.search(r"\w[оеё]в(а|на|ич)?(лар)?(нинг|га|ни|да|дан)?(?=-|$)", word.lower())
+        # also АВАЗЯРОВ, Авазяровлар, Авазяровдир, Авазяров-Каримов
+        surname = word[:1].isupper() and re.search(r"\w[оеё]в(а|на|ич)?(лар)?(нинг|га|ни|да|дан)?(дир|ми|ники|дек|чи)?(?=-|$)", word.lower())
 
         y_map1 = {
             'е': 'е', 'Е': 'E',
@@ -783,7 +783,7 @@ class UzTransliterator:
         if from_ == "lat":  # latinchadagi o' va g' ni ustilarini bir xilga keltirish
             text = re.sub(r"(?<=[^\W\d_])[`ʻ‘](?=[^\W\d_])", "’", text)  # san`at, sanʻat -> san’at
             if to == "cyr":  # "Siti"da -> «Siti»da, ("Siti") -> («Siti»)
-                text = re.sub(r'(?<![^\s(\[{«—–-])"', "«", text).replace('"', "»")
+                text = re.sub(r'(?<![^\s(\[{«—–-])"(?=\S)', "«", text).replace('"', "»")
             text = text.replace("g'", "g‘")
             text = text.replace("o'", "o‘")
             text = text.replace("g`", "g‘")

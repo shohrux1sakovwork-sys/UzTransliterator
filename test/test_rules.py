@@ -20,10 +20,12 @@ CASES = [
     ('"Siti"da yutdi', "lat", "cyr", "«Сити»да ютди"),
     ('("Siti") —"Ha"', "lat", "cyr", "(«Сити») —«Ҳа»"),
     ('"Siti"', "lat", "nlt", '"Siti"'),
+    ('"kel-" dedi, "1990" yil', "lat", "cyr", "«кел-» деди, «1990» йил"),
     ("«Сити»да ютди", "cyr", "lat", '"Siti"da yutdi'),
     # surnames and names keep the y
     ("Авазяров Муҳаммадёрова Каримовна", "cyr", "lat", "Avazyarov Muhammadyorova Karimovna"),
     ("АВАЗЯРОВ Авазяровлар Авазяров-Каримов", "cyr", "lat", "AVAZYAROV Avazyarovlar Avazyarov-Karimov"),
+    ("Авазяровдир Авазяровми Авазяровларнинг", "cyr", "lat", "Avazyarovdir Avazyarovmi Avazyarovlarning"),
     ("«Дилёра» (Ортиқёр), (самолёт)", "cyr", "lat", '"Dilyora" (Ortiqyor), (samolyot)'),
     ("сентябр бюджет", "cyr", "lat", "sentabr budjet"),
     # capitals
